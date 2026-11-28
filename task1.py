@@ -21,23 +21,53 @@ def show(label, text):
 load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-def call_llm(prompt, temperature=0.0, max_tokens=500):
+def load_prompt_version(version):
+    path = Path(f"prompts/{version}_support_draft.md")
+    text = path.read_text(encoding="utf-8")
+
+    # Split frontmatter, between the two --- lines, from the body
+    parts = text.split("---")
+    # parts[1] is frontmatter, parts[2] is body
+    front = parts[1].strip()
+    body = parts[2].strip()
+
+    cfg = {}
+    for line in front.splitlines():
+        if ":" in line:
+            key, val = line.split(":", 1)
+            cfg[key.strip()] = val.strip()
+
+    # Body sections, split on the headings
+    system = body.split("System prompt:")[1].split("User template:")[0].strip()
+    user_template = body.split("User template:")[1].split("Expected output:")[0].strip()
+
+    return {
+        "version": cfg["version"],
+        "model": cfg["model"],
+        "temperature": float(cfg["temperature"]),
+        "system_prompt": system,
+        "user_template": user_template,
+    }
+
+cfg = load_prompt_version("v4")
+def call_llm(prompt, temperature=cfg['temperature'], max_tokens=500):
     for attempt in range(3):
         try:
-            start = time.time()
+            start = time.time()            
             resp = client.chat.completions.create(
                 model="gpt-4o-mini",
                 messages=[
-                    {"role": "system", "content": "You are SupportOps, answer only from the provided context."},
+                    {"role": "system", "content": cfg['system_prompt']},
                     {"role": "user", "content": prompt},
                 ],
-                temperature=temperature,
-                max_tokens=max_tokens,
+                temperature=cfg['temperature'],
+                max_tokens=500,
             )
             latency = time.time() - start
             usage = resp.usage
             cost = (usage.prompt_tokens * 0.15 + usage.completion_tokens * 0.60) / 1_000_000
-            print(f"temp={temperature} tokens={usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
+            print(f"prompt_version={cfg['version']} temp={cfg['temperature']} tokens={resp.usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
+            
             return resp.choices[0].message.content
         except Exception as e:
             print(f"attempt {attempt+1} failed: {e}")
@@ -47,40 +77,16 @@ def call_llm(prompt, temperature=0.0, max_tokens=500):
 
 
 paragraph = {
-    "Draft a reply to: My password reset link expired. Be polite, give 3 steps, and do not invent a link"
+    "Ticket 1": "My password reset link expired. I clicked it 2 hours after I got the email. Please help me reset my password.",
+    "Ticket 2": "While accessing the application, transaction records take significantly longer than usual to load, and some records appear missing or not updated immediately after submission. I have logged out and back in and cleared the cache, the problem continues.",
+    "Ticket 3": "I cannot log in. I requested a 2FA code by SMS 3 times in the last 10 minutes and did not receive any code. My phone number is correct and I have network signal.",
+    "Ticket 4": "I was charged twice for the same invoice, INV-2026-1142, $49.99 on Nov 25, 2026, once at 9:14 AM and once at 9:15 AM. Please refund the duplicate charge and confirm..",
+    "Ticket 5": "File upload fails with error 500 when I try to upload a 12 MB PDF invoice. Smaller files under 5 MB work fine. This started yesterday, Nov 25.",
 }
 
+# for t,val in paragraph.items():
+#     resp = call_llm(prompt = val)
+#     print(resp)
 
-def write_version():
-    prompt_content = """---
-        name: support_draft
-        version: v1
-        model: gpt-4o-mini
-        temperature: 0.3
-        ---
-
-        System prompt:
-        You are SupportOps, answer only from the provided context. Do not invent links. Cite sources.
-
-        User template:
-        Ticket: {ticket}
-        Retrieved docs: {docs}
-
-        Expected output:
-        Polite draft reply, 3 steps max, with citations.
-        """
-    output_path = Path("prompts/v1_support_draft.md")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(prompt_content, encoding="utf-8")
-    print("Versioned prompt saved")
-
-for t in paragraph:
-    show(t, t)
-    resp = call_llm(prompt = t, temperature = 0.0)
-    print(resp)
-    resp1 = call_llm(prompt = t, temperature = 0.7)
-    print(resp1)
-    resp2 = call_llm(prompt = t, temperature = 1.2)
-    print(resp2)
-    write_version()
-    
+resp = call_llm(prompt = paragraph["Ticket 4"]) 
+print(resp)
