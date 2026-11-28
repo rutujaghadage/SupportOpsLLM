@@ -52,9 +52,8 @@ def load_prompt_version(version):
 cfg = load_prompt_version("v4")
 def call_llm(prompt, temperature=cfg['temperature'], max_tokens=500):
     for attempt in range(3):
-        try:
-            start = time.time()            
-            resp = client.chat.completions.create(
+        try:                        
+            stream = client.chat.completions.create(
                 model="gpt-4o-mini",
                 messages=[
                     {"role": "system", "content": cfg['system_prompt']},
@@ -62,13 +61,14 @@ def call_llm(prompt, temperature=cfg['temperature'], max_tokens=500):
                 ],
                 temperature=cfg['temperature'],
                 max_tokens=500,
+                stream = True,
+                stream_options = {"include_usage": True}
             )
-            latency = time.time() - start
-            usage = resp.usage
-            cost = (usage.prompt_tokens * 0.15 + usage.completion_tokens * 0.60) / 1_000_000
-            print(f"prompt_version={cfg['version']} temp={cfg['temperature']} tokens={resp.usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
             
-            return resp.choices[0].message.content
+            # cost = (usage.prompt_tokens * 0.15 + usage.completion_tokens * 0.60) / 1_000_000
+            # print(f"prompt_version={cfg['version']} temp={cfg['temperature']} tokens={stream1.usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
+            
+            return stream
         except Exception as e:
             print(f"attempt {attempt+1} failed: {e}")
             if attempt == 2:
@@ -87,6 +87,19 @@ paragraph = {
 # for t,val in paragraph.items():
 #     resp = call_llm(prompt = val)
 #     print(resp)
-
-resp = call_llm(prompt = paragraph["Ticket 4"]) 
-print(resp)
+full_text = ""
+start = time.time()
+stream = call_llm(prompt = paragraph["Ticket 4"]) 
+usage = None
+for chunk in stream:
+    if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
+        delta = chunk.choices[0].delta.content
+        print(delta, end="", flush=True)
+        full_text += delta
+    if chunk.usage:
+        usage = chunk.usage
+    
+latency = time.time() - start
+cost = (usage.prompt_tokens * 0.15 + usage.completion_tokens * 0.60) / 1_000_000
+print()
+print(f"\nprompt_version={cfg['version']} temp={cfg['temperature']} tokens={usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
