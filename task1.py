@@ -5,8 +5,6 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from llm_client import load_prompt_version
 
-from textwrap import dedent
-
 enc = tiktoken.encoding_for_model("gpt-4o-mini")
 INPUT_PRICE_PER_MILLION = 0.15
 
