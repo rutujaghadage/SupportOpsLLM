@@ -36,7 +36,7 @@ Tools and data	lookup_invoice, search_kb, tickets.json	Supplies business context
 SupportOps records operational and model-usage information so that each request can be monitored and investigated. Useful fields include the prompt version, model temperature, token usage, request latency, and estimated cost.
 
 Example log entry:
-prompt_version=v1 temp=0.3 tokens=175 latency=2.45s cost=$0.000061
+prompt_version, temp, tokens, latency, cost
 These fields help with:
 - Traceability: Identify which prompt version produced a response.
 - Performance monitoring: Track request latency and investigate slow requests.
