@@ -1,19 +1,10 @@
-import tiktoken
-enc = tiktoken.encoding_for_model("gpt-4o-mini")
 import os, time
 from dotenv import load_dotenv
 from openai import OpenAI
 from llm_client import load_prompt_version
 
-enc = tiktoken.encoding_for_model("gpt-4o-mini")
 INPUT_PRICE_PER_MILLION = 0.15
 
-def show(label, text):
-    tokens = enc.encode(text)
-    count = len(tokens)
-    cost = float(count * INPUT_PRICE_PER_MILLION / 1_000_000)
-    words = len(text.split())
-    print(f"{label}: {count} tokens, {words} words, ${cost:.6f}")
 
 
 load_dotenv()
@@ -21,7 +12,7 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 cfg = load_prompt_version("v4")
-def call_llm(prompt, temperature=cfg['temperature'], max_tokens=500):
+def call_llm(prompt):
     for attempt in range(3):
         try:                        
             stream = client.chat.completions.create(
@@ -71,6 +62,8 @@ for chunk in stream:
         usage = chunk.usage
     
 latency = time.time() - start
-cost = (usage.prompt_tokens * 0.15 + usage.completion_tokens * 0.60) / 1_000_000
-print()
-print(f"\nprompt_version={cfg['version']} temp={cfg['temperature']} tokens={usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
+if usage:
+    cost = (usage.prompt_tokens * 0.15 + usage.completion_tokens * 0.60) / 1_000_000
+    print(f"\nprompt_version={cfg['version']} temp={cfg['temperature']} tokens={usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
+else:
+    print(f"\nprompt_version={cfg['version']} latency={latency:.2f}s usage missing")

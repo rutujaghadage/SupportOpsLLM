@@ -1,5 +1,5 @@
 import argparse, time
-from llm_client import load_prompt_version, client, enc
+from llm_client import load_prompt_version, client
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--ticket", required=True)
@@ -32,7 +32,9 @@ for chunk in stream:
     if chunk.usage:
         usage = chunk.usage
 latency = time.time() - start
-print()
+
 if usage:
     cost = (usage.prompt_tokens * 0.15 + usage.completion_tokens * 0.60) / 1_000_000
     print(f"prompt_version={cfg['version']} temp={cfg['temperature']} tokens={usage.total_tokens} latency={latency:.2f}s cost=${cost:.6f}")
+else:
+    print(f"prompt_version={cfg['version']} latency={latency:.2f}s usage missing")

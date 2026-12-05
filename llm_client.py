@@ -1,13 +1,11 @@
-
 import os
 from pathlib import Path
 from openai import OpenAI
-import tiktoken
 from dotenv import load_dotenv
 
 load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-enc = tiktoken.encoding_for_model("gpt-4o-mini")
+
 
 def load_prompt_version(version):
     path = Path(f"prompts/{version}_support_draft.md")
