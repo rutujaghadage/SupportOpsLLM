@@ -5,16 +5,16 @@ SupportOps is organized into layers that separate the client interface, orchestr
 flowchart TD
     A[Client Layer<br/>task1.py · cli.py]
     B[Orchestration Layer<br/>tools.py]
-    B.1[Structured Output Component<br/>classifier.py]
-    C[Prompt Layer<br/>v1_support_draft.md<br/>v2_support_draft.md<br/>v3_support_draft.md<br/>v4_support_draft.md]
-    D[LLM Client Layer<br/>llm_client.py]
-    E[Tools and Data Layer<br/>lookup_invoice · search_kb<br/>tickets.json]
+    C[Structured Output Component<br/>classifier.py]
+    D[Prompt Layer<br/>v1_support_draft.md<br/>v2_support_draft.md<br/>v3_support_draft.md<br/>v4_support_draft.md]
+    E[LLM Client Layer<br/>llm_client.py]
+    F[Tools and Data Layer<br/>lookup_invoice · search_kb<br/>tickets.json]
 
     A --> B
-    B -- > B.1
-    B.1 --> C
+    B --> C
     C --> D
     D --> E
+    E --> F
 ```
 2. Component Responsibilities
 Layer	Components	Responsibility
