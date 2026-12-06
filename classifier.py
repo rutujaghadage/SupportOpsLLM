@@ -38,9 +38,10 @@ def classify(ticket_text, temperature = 0):
     print(f"prompt_version=v4 temp=0 tokens={usage.total_tokens} cost=${cost:.6f}")
     return result
 
-for ticket_id, ticket_text in json.loads(tickets).items():
-    start = time.time()
-    classification = classify(ticket_text)
-    
-    end = time.time()
-    print(f"{ticket_id}: {classification} (Time: {end - start:.2f}s)")
+if __name__ == "__main__":
+    for ticket_id, ticket_text in json.loads(tickets).items():
+        start = time.time()
+        classification = classify(ticket_text)
+        
+        end = time.time()
+        print(f"{ticket_id}: {classification} (Time: {end - start:.2f}s)")

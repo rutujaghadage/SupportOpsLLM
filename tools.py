@@ -1,6 +1,6 @@
 import time
 
-from llm_client import load_prompt_version, client, enc
+from llm_client import load_prompt_version, client
 from pathlib import Path
 import json
 
@@ -18,8 +18,7 @@ DOCS = {
 def lookup_invoice(invoice_id):
     return INVOICES.get(invoice_id, {"error": "invoice not found"})
 
-def search_kb(query):
-    
+def search_kb(query):    
     return DOCS.get(query.lower(), ["No docs found."])
 
 tools = [
@@ -134,7 +133,6 @@ def run_ticket_stream(ticket_text):
 
     full_text = ""
     tool_calls = {}
-    finish_reason = None
     usage = None
     ttft = None
 

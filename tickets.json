@@ -2,5 +2,10 @@
     "Ticket 2": "While accessing the application, transaction records take significantly longer than usual to load, and some records appear missing or not updated immediately after submission. I have logged out and back in and cleared the cache, the problem continues.",
     "Ticket 3": "I cannot log in. I requested a 2FA code by SMS 3 times in the last 10 minutes and did not receive any code. My phone number is correct and I have network signal.",
     "Ticket 4": "I was charged twice for the same invoice, INV-2026-1142, $49.99 on Nov 25, 2026, once at 9:14 AM and once at 9:15 AM. Please refund the duplicate charge and confirm..",
-    "Ticket 5": "File upload fails with error 500 when I try to upload a 12 MB PDF invoice. Smaller files under 5 MB work fine. This started yesterday, Nov 25."
+    "Ticket 5": "File upload fails with error 500 when I try to upload a 12 MB PDF invoice. Smaller files under 5 MB work fine. This started yesterday, Nov 25.",
+    "Ticket 6": "I cancelled my annual subscription before the renewal date, but I received an invoice for another full year of service. Since the cancellation was confirmed, could you review the account and clarify why the renewal charge was generated?",
+  "Ticket 7": "I noticed that my profile information, including my registered email address, was changed without my authorization. Could you investigate whether there has been any unauthorized access to my account?",
+  "Ticket 8": "The dashboard displays incorrect revenue totals compared to the downloadable monthly report. This discrepancy is affecting our internal reporting and needs to be investigated.",
+  "Ticket 9": "It would be helpful to have a notification feature that alerts users whenever a support ticket is assigned, updated, or resolved.",
+  "Ticket 10": "ABC"
 }
